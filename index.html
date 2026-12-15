@@ -83,6 +83,7 @@ header {
   font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 0; min-height: 44px;
   background: transparent; color: var(--muted); cursor: pointer;
 }
+.seg.mode button { min-height: 34px; padding: 6px 0; font-size: .85rem; }
 .seg button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 .weeknav { display: flex; align-items: center; gap: 4px; }
 .weeknav button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; min-width: 36px; min-height: 36px; cursor: pointer; }
@@ -232,6 +233,7 @@ footer { font-size: .78rem; color: var(--muted); display: grid; gap: 6px; }
       <button role="tab" id="tab-gym" aria-controls="gym" aria-selected="true" data-tab="gym">Gym</button>
       <button role="tab" id="tab-food" aria-controls="food" aria-selected="false" data-tab="food">Food</button>
     </div>
+    <div class="seg mode" id="modeSeg" role="group" aria-label="Program"><button type="button" data-mode="ppl">PPL</button><button type="button" data-mode="ul">Upper / Lower</button></div>
     <div class="days" id="days" aria-label="Day of week"></div>
   </div>
 </header>
@@ -357,25 +359,25 @@ footer { font-size: .78rem; color: var(--muted); display: grid; gap: 6px; }
 const EX = {
   chestPress:  { name: "Machine chest press", img: "leverage-chest-press", yt: "VHIlmOPMWWs", short: true,
     cue: "Handles at mid-chest, back flat on the pad. Lower only as far as the shoulder feels fine.", sh: true },
-  cableFly:    { name: "Single-arm cable chest fly", img: "cable-fly", yt: "y4RJDSOBEl8", short: true,
-    cue: "Pulley at chest height, slight elbow bend. Sweep the handle across to the middle of your chest. Stop when your hand is in line with your body; no deep stretch behind it.", sh: true },
-  lateral:     { name: "Cable lateral raise", img: "cable-lateral", yt: "f_OGBg2KxgY", short: true,
+  cableFly:    { name: "Single-arm low-to-high cable fly (upper chest)", img: "upper-chest-fly", yt: "u5X5x1fw_SA", ig: "reel/Dga1votKK5k", short: true,
+    cue: "Pulley low, handle at your hip. Slight elbow bend, sweep the hand up and across to chin height, squeeze the upper chest. Stop when your hand is in line with your body; no deep stretch behind it.", sh: true },
+  lateral:     { name: "Cable lateral raise", img: "cable-lateral", yt: "HeovYNoZDRg", short: true,
     cue: "Low pulley, cable crossing in front of you. Very light. Raise slightly forward of your side, no higher than shoulder height.", sh: true },
-  crossTri:    { name: "Standing cross-body cable triceps extension", img: "cross-triceps", yt: "qQT6BBNat2s", short: true,
+  crossTri:    { name: "Standing cross-body cable triceps extension", img: "cross-triceps", yt: "qQT6BBNat2s", ig: "p/DeXgqBbJfuO", short: true,
     cue: "High pulley with a single handle. Stand side-on, elbow tucked to your ribs, hand across your body. Straighten the arm down and across, hold 1 s, return slowly. Only the forearm moves; no shrugging or leaning." },
   abMachine:   { name: "Seated ab crunch machine", img: "ab-machine", yt: "mnRhbUB3Fjs", short: true,
     cue: "Seated, so no weight on your knees. Curl your ribs down toward your hips, pause, return slowly. Don't yank with the arms. No machine: lying crunch with a plate on your chest." },
-  latRow:      { name: "Standing single-arm cable lat row", img: "cable-row-standing", yt: "pBbbR6ypIEs",
-    cue: "Stand in a split stance, free hand on the machine, handle at about waist height. Let the shoulder reach forward, then drive the elbow back toward your hip, staying tucked to your side. Torso stays still; lats do the work." },
-  pulldown:    { name: "Lat pulldown (neutral or close grip)", img: "close-grip-front-lat-pulldown", yt: "5s6KGLTMgoI", short: true,
-    cue: "Pull to the upper chest, elbows down. Never behind the neck. Only a slight lean back." },
-  facePull:    { name: "Cable face pull", img: "face-pull", yt: "sHSY0Ao8QHs", short: true,
-    cue: "Rope at chest-to-face height, light weight. Pull toward your eyes, hands apart, elbows no higher than shoulders. Skip if painful.", sh: true },
-  curl:        { name: "Cable biceps curl", img: "standing-biceps-cable-curl", yt: "CrbTqNOlFgE", short: true,
+  latRow:      { name: "Lat row machine", img: "lat-row-machine", yt: "iTojM-yf3kM", short: true,
+    cue: "Chest on the pad, grip the handles, shoulders down. Drive the elbows back toward your hips and squeeze the shoulder blades, then let the arms reach forward under control. Don't jerk with the lower back." },
+  pulldown:    { name: "Single-arm cable lat pulldown", img: "one-arm-pulldown", yt: "8zA8DjHRaq0", short: true,
+    cue: "Single handle on the high pulley. Pull the elbow down toward your hip, not behind your back. Slight lean back only, ribs down, then reach up under control." },
+  rearFly:     { name: "Single-arm cable rear delt fly", img: "rear-fly", yt: "FeERX9UwspY", short: true,
+    cue: "Cable at about chest height, handle in the opposite hand. Sweep the arm across and back with a soft elbow, thumb down. Stop when your hand is in line with your body. Very light; skip if the shoulder complains.", sh: true },
+  curl:        { name: "Cable biceps curl", img: "standing-biceps-cable-curl", yt: "CrbTqNOlFgE", ig: "reel/DgvmgOOBIAG", short: true,
     cue: "Upper arms by your sides, wrists straight, no rocking. Slow on the way down." },
   hammer:      { name: "Cable rope hammer curl", img: "cable-hammer", yt: "itEITvseq9g",
     cue: "Rope on the low pulley, thumbs up. Elbows pinned to your sides, curl, then lower for a 2-second count." },
-  wristExt:    { name: "Dumbbell wrist extension", img: "wrist-ext", yt: "N284Q08Ne2g", short: true,
+  wristExt:    { name: "Dumbbell wrist extension", img: "wrist-ext", yt: "N284Q08Ne2g", ig: "reel/DdCe-wkvtpT", short: true,
     cue: "Forearm on your thigh or a bench, palm down, wrist past the edge. Lift the back of the hand up, lower slowly. Light weight, full range." },
   legPress:    { name: "Leg press", img: "leg-press", yt: "26DciWnfbRg", short: true,
     cue: "Feet high and shoulder-width on the platform so the knees bend less. Lower only until the knees reach about 90° (shallower if they ache), back flat on the pad, don't lock out the knees. Stop a set if the knees hurt." },
@@ -389,8 +391,8 @@ const EX = {
     cue: "Balls of the feet on the bottom edge of the platform, knees straight but not locked. Lower the heels for a deep stretch, pause 1 s, push up high. Keep the safety catches on." },
   hang:        { name: "Dead hang", img: "dead-hang", yt: "hYbhQ2nbq90", short: true, noLoad: true,
     cue: "Shoulder-width overhand grip, ribs down. Start with feet touching a box to take some weight. Step down if the shoulder aches.", sh: true },
-  deadBug:     { name: "Dead bug", img: "dead-bug", yt: "XcYtWYMz39w", short: true, noLoad: true,
-    cue: "Low back stays pressed down. Reach opposite arm and leg only as far as you stay braced." },
+  sitUp:       { name: "Bench sit-up", img: "sit-up", yt: "NDpaL4moVhc", short: true,
+    cue: "Hook your feet under the pads, curl up one vertebra at a time, lower slowly. Hug a plate to your chest once bodyweight gets easy. Stop the set if your lower back takes over." },
   pallof:      { name: "Cable Pallof press", img: "pallof-press", yt: "6q2n6pxG7jE", short: true,
     cue: "Stand side-on to the cable. Brace and press straight out. Don't let the torso twist." }
 };
@@ -401,6 +403,7 @@ const WARMUP = [
   ["band-pull-apart", "Band pull-apart", "2 × 15", "Light band, arms at chest height. Pull the band apart by squeezing the shoulder blades."],
   ["band-external-rotation", "Band external rotation", "1–2 × 12 / side", "Elbow pinned to your side, rotate the forearm out. Very light; only if pain-free."],
   ["cat-cow", "Cat-cow", "8 slow reps", "On hands and knees, round the back up, then let it sag. Moves the whole spine."],
+  ["", "Push + pull stretch", "", "Do this before push and pull sessions. It plays on Instagram.", "Push + pull day", "https://www.instagram.com/reel/DgaqlAIR0fY/"],
   ["hip-circles", "Hip circles", "8 / side", "Leg day: lift a knee and draw big circles with it. Hold something for balance.", "Leg day"],
   ["bodyweight-squat", "Bodyweight squat", "10 reps", "Leg day: slow, full depth you can control, heels down.", "Leg day"]
 ];
@@ -411,25 +414,37 @@ const COOLDOWN = [
   ["hamstring-calf", "Hamstring + calf stretch", "2 × 20–30 s / side", "Leg straight, toes up, hinge forward with a flat back."],
   ["hip-flexor", "Half-kneeling hip-flexor stretch", "2 × 20–30 s / side", "Squeeze the back glute and shift forward until the front of the hip stretches."]
 ];
-const PUSH = [["chestPress", 3, "8–12"], ["cableFly", 2, "12–15 / side"], ["lateral", 3, "12–15 / side"], ["crossTri", 3, "10–15 / side"], ["abMachine", 3, "10–15"]];
-const PULL = core => [["latRow", 3, "10–12 / side"], ["pulldown", 3, "8–12"], ["facePull", 2, "12–15"], ["curl", 3, "10–15"], ["hammer", 2, "10–15"], ["wristExt", 2, "15–20"], ["hang", 2, "20–30 s"], core];
+const PUSH = [["chestPress", 2, "8–12"], ["cableFly", 2, "12–15 / side"], ["lateral", 2, "12–15 / side"], ["crossTri", 2, "10–15 / side"], ["abMachine", 2, "10–15"]];
+const PULL = core => [["latRow", 2, "8–12"], ["pulldown", 2, "10–12 / side"], ["rearFly", 2, "12–15 / side"], ["curl", 2, "10–15"], ["hammer", 2, "10–15"], ["wristExt", 2, "15–20"], ["hang", 2, "20–30 s"], core];
+const LEGS = [["legPress", 2, "8–12"], ["bbDeadlift", 2, "5–8"], ["legCurl", 2, "10–15"], ["legExt", 2, "12–15"], ["calfPress", 2, "12–20"]];
 const SESSIONS = {
-  rest:  { title: "Rest",         sub: "Rest", time: "full rest", ex: [] },
-  pullA: { title: "Pull A",       sub: "Pull", time: "50–60 min", ex: PULL(["deadBug", 2, "8–10 / side"]) },
-  pullB: { title: "Pull B",       sub: "Pull", time: "50–60 min", ex: PULL(["pallof", 2, "10 / side"]) },
-  push:  { title: "Push + abs",   sub: "Push", time: "50–60 min", ex: PUSH },
-  legs:  { title: "Legs",         sub: "Legs", time: "45–55 min",
-    ex: [["legPress", 3, "8–12"], ["bbDeadlift", 3, "5–8"], ["legCurl", 3, "10–15"], ["legExt", 2, "12–15"], ["calfPress", 3, "12–20"]] }
+  rest:   { title: "Rest",          sub: "Rest",  time: "full rest", ex: [] },
+  push:   { title: "Push + abs",    sub: "Push",  time: "45–55 min", ex: PUSH },
+  pullA:  { title: "Pull A",        sub: "Pull",  time: "50–60 min", ex: PULL(["sitUp", 2, "10–20"]) },
+  pullB:  { title: "Pull B",        sub: "Pull",  time: "50–60 min", ex: PULL(["pallof", 2, "10 / side"]) },
+  legs:   { title: "Legs",          sub: "Legs",  time: "35–45 min", ex: LEGS },
+  upperA: { title: "Upper A",       sub: "Upper", time: "50–60 min",
+    ex: [["chestPress", 2, "8–12"], ["latRow", 2, "8–12"], ["cableFly", 2, "12–15 / side"], ["pulldown", 2, "10–12 / side"], ["lateral", 2, "12–15 / side"], ["curl", 2, "10–15"], ["crossTri", 2, "10–15 / side"], ["abMachine", 2, "10–15"]] },
+  upperB: { title: "Upper B",       sub: "Upper", time: "50–60 min",
+    ex: [["pulldown", 2, "10–12 / side"], ["chestPress", 2, "8–12"], ["latRow", 2, "8–12"], ["lateral", 2, "12–15 / side"], ["rearFly", 2, "12–15 / side"], ["hammer", 2, "10–15"], ["crossTri", 2, "10–15 / side"], ["wristExt", 2, "15–20"], ["sitUp", 2, "10–20"]] },
+  lowerA: { title: "Lower A",       sub: "Lower", time: "35–45 min", ex: LEGS },
+  lowerB: { title: "Lower B",       sub: "Lower", time: "40–50 min",
+    ex: [["bbDeadlift", 2, "5–8"], ["legPress", 2, "8–12"], ["legCurl", 2, "10–15"], ["legExt", 2, "12–15"], ["calfPress", 2, "12–20"], ["pallof", 2, "10 / side"]] }
 };
-/* Default week; any date can be switched to another session (hist.plan[date]). Weekdays carry the rest days. */
+/* Two programs share the week: the toggle in the header picks which one the day strip shows. Any date can be
+   switched to another session of the active program (hist.plan for PPL, hist.planUl for Upper/Lower). */
+const MODES = {
+  ppl: { label: "PPL",          sessions: ["rest", "push", "pullA", "pullB", "legs"] },
+  ul:  { label: "Upper / Lower", sessions: ["rest", "upperA", "upperB", "lowerA", "lowerB"] }
+};
 const DAYS = [
-  { key: "mon", short: "Mon", name: "Monday",    def: "rest" },
-  { key: "tue", short: "Tue", name: "Tuesday",   def: "pullA" },
-  { key: "wed", short: "Wed", name: "Wednesday", def: "legs" },
-  { key: "thu", short: "Thu", name: "Thursday",  def: "push" },
-  { key: "fri", short: "Fri", name: "Friday",    def: "rest" },
-  { key: "sat", short: "Sat", name: "Saturday",  def: "pullB" },
-  { key: "sun", short: "Sun", name: "Sunday",    def: "push" }
+  { key: "mon", short: "Mon", name: "Monday",    def: { ppl: "rest",  ul: "rest" } },
+  { key: "tue", short: "Tue", name: "Tuesday",   def: { ppl: "push",  ul: "upperA" } },
+  { key: "wed", short: "Wed", name: "Wednesday", def: { ppl: "pullA", ul: "rest" } },
+  { key: "thu", short: "Thu", name: "Thursday",  def: { ppl: "legs",  ul: "lowerA" } },
+  { key: "fri", short: "Fri", name: "Friday",    def: { ppl: "rest",  ul: "rest" } },
+  { key: "sat", short: "Sat", name: "Saturday",  def: { ppl: "push",  ul: "upperB" } },
+  { key: "sun", short: "Sun", name: "Sunday",    def: { ppl: "pullB", ul: "lowerB" } }
 ];
 const REST_TEXT = ["Full rest. A 20–30 min walk is fine.", "Do the after-session stretches if you feel stiff.", "Eat the full menu and hit your protein.", "Missed a session this week? Let it go and pick up with the next one."];
 
@@ -562,7 +577,7 @@ const EVIDENCE = [
   { t: "Machine press vs bench",
     e: "A 2023 meta-analysis of 13 trials found machines and free weights build the same amount of muscle. Strength gains were specific: you get better at whichever one you train.",
     r: "Your goal is size, not a bench-press number. The machine is also easier on an old shoulder and needs no spotter.",
-    d: "Machine chest press 3 sets + single-arm cable fly 2 sets, twice a week = 10 chest sets. No bench needed.",
+    d: "Machine chest press 2 sets + single-arm low-to-high cable fly 2 sets (upper chest), twice a week = 8 chest sets, each taken to failure. No bench needed.",
     src: [["Haugen et al., BMC Sports Sci Med Rehabil 2023", "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/"]] },
   { t: "Weak knees",
     e: "Knee joint forces rise as the knee bends and peak near the deepest point of a squat. Squats load the knee more than the leg press at the same depth, so the leg press at a limited depth is a fair choice.",
@@ -572,7 +587,7 @@ const EVIDENCE = [
   { t: "Abs",
     e: "In a 6-week trial, people doing ab exercises 5 days a week lost no more belly fat than a group that didn't. Spot reduction doesn't work.",
     r: "Visible abs need trained ab muscle plus low enough body fat to see it.",
-    d: "Weighted machine crunches 2× a week build the abs (seated, so nothing presses on your knees). Training and protein slowly cut the fat over them. Dead bug and Pallof train bracing. Dead hangs build grip and stretch the lats; they add little muscle.",
+    d: "Weighted machine crunches 2× a week build the abs (seated, so nothing presses on your knees). Training and protein slowly cut the fat over them. Bench sit-ups and the Pallof press train the abs and bracing. Dead hangs build grip and stretch the lats; they add little muscle.",
     src: [["Vispute et al., JSCR 2011", "https://pubmed.ncbi.nlm.nih.gov/21804427/"]] },
   { t: "Shoulder",
     e: "AAOS advises not exercising through pain and getting clinician guidance after shoulder injury.",
@@ -604,8 +619,8 @@ const FOOD_CREDITS = [
 ];
 
 /* ---------- state ---------- */
-/* v6: ticks are keyed by date (not weekday) so past weeks stay editable. Bump when exercise order changes. */
-const STORE_KEY = "hosomacho_v6";
+/* v7: ticks are keyed by date and exercise id, so reordering a session no longer misaligns them. */
+const STORE_KEY = "hosomacho_v7";
 const GROC_KEY = "hosomacho_grocery_v2";
 /* Never reset: sets[date] = sets ticked that day (heatmap); lifts[exId] = [{d, w, r}] one entry per date. */
 const HIST_KEY = "hosomacho_history_v1";
@@ -623,9 +638,21 @@ function load(key, fallback) {
 }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
 let state = load(STORE_KEY, null);
-if (!state) state = { gym: {}, food: {}, tab: load("hosomacho_v5", null)?.tab || "gym" };
+if (!state) state = { gym: {}, food: {}, tab: load("hosomacho_v6", null)?.tab || "gym" };
+if (!MODES[state.mode]) state.mode = "ppl";
 let hist = load(HIST_KEY, {});
-hist.sets ||= {}; hist.lifts ||= {}; hist.plan ||= {};
+hist.sets ||= {}; hist.lifts ||= {}; hist.plan ||= {}; hist.planUl ||= {};
+/* An exercise that replaced an older one keeps the older one's weight log. */
+const LIFT_RENAMES = { overhead: "crossTri" };
+function migrateLifts() {
+  for (const [from, to] of Object.entries(LIFT_RENAMES)) {
+    if (!hist.lifts[from]) continue;
+    const byDate = Object.fromEntries([...hist.lifts[from], ...(hist.lifts[to] || [])].map(e => [e.d, e]));
+    hist.lifts[to] = Object.values(byDate).sort((a, b) => a.d < b.d ? -1 : 1);
+    delete hist.lifts[from];
+  }
+}
+migrateLifts();
 /* Sessions trained before the history log existed. */
 const PAST_SESSIONS = { "2026-10-27": 20 };
 for (const [d, n] of Object.entries(PAST_SESSIONS)) hist.sets[d] ??= n;
@@ -640,7 +667,9 @@ function dateOf(key) {
 }
 
 const isToday = key => weekOffset === 0 && key === todayKey;
-const sessionOf = key => hist.plan[dateOf(key)] || DAYS.find(x => x.key === key).def;
+const planOf = () => state.mode === "ul" ? hist.planUl : hist.plan;
+const defOf = key => DAYS.find(x => x.key === key).def[state.mode];
+const sessionOf = key => planOf()[dateOf(key)] || defOf(key);
 const dayInfo = key => ({ ...DAYS.find(x => x.key === key), ...SESSIONS[sessionOf(key)] });
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -659,6 +688,7 @@ function renderDays() {
   const mon = viewMonday(), end = new Date(mon); end.setDate(end.getDate() + 6);
   $("#weekLabel").textContent = `${fmt.format(mon)} – ${fmt.format(end)}`;
   $("#wkNow").hidden = weekOffset === 0;
+  document.querySelectorAll("#modeSeg [data-mode]").forEach(b => b.setAttribute("aria-selected", b.dataset.mode === state.mode));
   $("#days").innerHTML = DAYS.map(x => { const d = dayInfo(x.key); return `
     <button type="button" data-day="${d.key}" aria-pressed="${d.key === day}" class="${isToday(d.key) ? "today" : ""}"
       aria-label="${d.name}: ${d.title}${isToday(d.key) ? " (today)" : ""}">
@@ -669,6 +699,10 @@ function renderAll() { renderDays(); renderGym(); renderFood(); }
 $("#days").addEventListener("click", e => {
   const b = e.target.closest("[data-day]"); if (!b) return;
   day = b.dataset.day; renderAll();
+});
+$("#modeSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-mode]"); if (!b || b.dataset.mode === state.mode) return;
+  state.mode = b.dataset.mode; save(STORE_KEY, state); renderAll();
 });
 $("#wkPrev").addEventListener("click", () => { weekOffset--; renderAll(); });
 $("#wkNext").addEventListener("click", () => { weekOffset++; renderAll(); });
@@ -698,14 +732,15 @@ function renderGymHead() {
   /* Optional lifts don't count toward the day's total, so skipping them still completes the day. */
   const req = d.ex.map((e, i) => [e, i]).filter(([[id]]) => !EX[id].optional);
   const total = req.reduce((n, [[, s]]) => n + s, 0);
-  const count = req.reduce((n, [[, s], i]) => n + Array.from({ length: s }, (_, k) => done[`${i}.${k}`]).filter(Boolean).length, 0);
+  const count = req.reduce((n, [[id, s]]) => n + Array.from({ length: s }, (_, k) => done[`${id}.${k}`]).filter(Boolean).length, 0);
   const pct = total ? Math.round(count / total * 100) : 0;
   $("#gymHead").innerHTML = `
     <span class="label">${d.name}, ${fmtShort.format(parseYmd(dateOf(day)))}${isToday(d.key) ? " · today" : ""}</span>
     <h2>${esc(d.title)}</h2>
     <div class="row">
       <span class="chip">${d.time}</span>
-      <select class="sess" id="sessPick" aria-label="Session for this day">${Object.entries(SESSIONS).map(([k, v]) => `<option value="${k}"${k === sessionOf(day) ? " selected" : ""}>${v.title}</option>`).join("")}</select>
+      <select class="sess" id="sessPick" aria-label="Session for this day">${MODES[state.mode].sessions.map(k => `<option value="${k}"${k === sessionOf(day) ? " selected" : ""}>${SESSIONS[k].title}</option>`).join("")}</select>
+      ${total ? `<span class="chip">Each set to failure</span>` : ""}
       ${total ? `<span class="chip ${count === total ? "done" : ""}" id="gymCount"><span class="mono">${count}/${total}</span> sets done</span>` : ""}
     </div>
     ${total ? `<div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ""}`;
@@ -713,10 +748,10 @@ function renderGymHead() {
 function renderGymList(d, done) {
   $("#gymList").innerHTML = d.ex.map(([id, sets, reps], i) => {
     const x = EX[id];
-    const allDone = Array.from({ length: sets }, (_, k) => done[`${i}.${k}`]).every(Boolean);
+    const allDone = Array.from({ length: sets }, (_, k) => done[`${id}.${k}`]).every(Boolean);
     return `
     <article class="ex ${allDone ? "complete" : ""}" data-i="${i}">
-      <div class="media${x.short ? " short" : ""}" data-reel="${id}">
+      <div class="media${x.short && !x.ig ? " short" : ""}"${x.ig ? "" : ` data-reel="${id}"`}>
         <img src="img/ex/${x.img}-0.webp" alt="${esc(x.name)}" loading="lazy" decoding="async">
       </div>
       <div class="body">
@@ -727,10 +762,10 @@ function renderGymList(d, done) {
         <p class="cue">${esc(x.cue)}</p>
         ${x.sh ? `<p class="sh">Shoulder: pain-free range only. Skip if it hurts.</p>` : ""}
         <div class="sets" role="group" aria-label="Sets for ${esc(x.name)}">
-          ${Array.from({ length: sets }, (_, k) => `<button type="button" data-set="${i}.${k}" aria-pressed="${!!done[`${i}.${k}`]}">${sets === 1 ? "Done" : `Set ${k + 1}`}</button>`).join("")}
+          ${Array.from({ length: sets }, (_, k) => `<button type="button" data-set="${id}.${k}" aria-pressed="${!!done[`${id}.${k}`]}">${sets === 1 ? "Done" : `Set ${k + 1}`}</button>`).join("")}
         </div>
         ${x.noLoad ? "" : liftRow(id)}
-        <div class="links"><a href="https://www.youtube-nocookie.com/embed/${x.yt}?autoplay=1&rel=0" target="_blank" rel="noopener noreferrer">Watch with sound (private) ↗</a></div>
+        <div class="links">${x.ig ? `<a href="https://www.instagram.com/${x.ig}/" target="_blank" rel="noopener noreferrer">Watch the demo reel (Instagram) ↗</a>` : ""}<a href="https://www.youtube-nocookie.com/embed/${x.yt}?autoplay=1&rel=0" target="_blank" rel="noopener noreferrer">${x.ig ? "YouTube demo ↗" : "Watch with sound (private) ↗"}</a></div>
       </div>
     </article>`;
   }).join("");
@@ -742,7 +777,7 @@ $("#gymHead").addEventListener("change", e => {
   if (k === sessionOf(day)) return;
   if (hist.sets[date] && !confirm("Changing the session clears the sets ticked on this day. Continue?")) { renderGymHead(); return; }
   delete state.gym[date]; delete hist.sets[date];
-  if (k === DAYS.find(x => x.key === day).def) delete hist.plan[date]; else hist.plan[date] = k;
+  if (k === defOf(day)) delete planOf()[date]; else planOf()[date] = k;
   save(STORE_KEY, state); save(HIST_KEY, hist);
   renderAll(); renderHeat();
 });
@@ -855,9 +890,9 @@ $("#bkRestore").addEventListener("click", () => {
     for (const e of log) byDate[e.d] = e;
     hist.lifts[id] = Object.values(byDate).sort((a, b) => a.d < b.d ? -1 : 1);
   }
-  Object.assign(hist.plan, data.hist.plan || {});
+  Object.assign(hist.plan, data.hist.plan || {}); Object.assign(hist.planUl, data.hist.planUl || {});
   Object.assign(groc, data.groc || {});
-  save(HIST_KEY, hist); save(GROC_KEY, groc);
+  migrateLifts(); save(HIST_KEY, hist); save(GROC_KEY, groc);
   renderHeat(); renderAll(); renderGroc();
   $("#bkIn").value = "";
   bkSay(`Restored ${Object.keys(data.hist.sets).length} workout days.`);
@@ -1000,10 +1035,10 @@ $("#grocReset").addEventListener("click", e => {
 });
 
 /* ---------- static sections ---------- */
-const moveCards = list => list.map(([img, name, dose, how, tag]) => `
+const moveCards = list => list.map(([img, name, dose, how, tag, link]) => `
   <div class="move">
-    <img src="img/stretch/${img}.webp" alt="${esc(name)}" loading="lazy" decoding="async">
-    <div>${tag ? `<span class="tagline">${tag}</span>` : ""}<b>${esc(name)}</b><span class="mono">${dose}</span><p>${esc(how)}</p></div>
+    ${img ? `<img src="img/stretch/${img}.webp" alt="${esc(name)}" loading="lazy" decoding="async">` : ""}
+    <div>${tag ? `<span class="tagline">${tag}</span>` : ""}<b>${esc(name)}</b><span class="mono">${dose}</span><p>${esc(how)}</p>${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer">Watch the stretch ↗</a>` : ""}</div>
   </div>`).join("");
 $("#warmup").innerHTML = moveCards(WARMUP);
 $("#cooldown").innerHTML = moveCards(COOLDOWN);
